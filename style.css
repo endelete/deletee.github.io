@@ -339,10 +339,9 @@ h2 {
     background: linear-gradient(
         90deg,
         rgba(250, 247, 243, .92) 0%,
-        rgba(250, 247, 243, .78) 48%,
-        transparent 100%
+        rgba(250, 247, 243, .78) 20%,
+        transparent 50%
     );
-}
 
 .service-text {
     position: relative;
