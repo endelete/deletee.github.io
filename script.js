@@ -62,7 +62,7 @@
     showStep(step+1);
   });
   // 11. Холбоо барих маягтыг имэйл апп руу дамжуулах.
-  document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();const feedback=document.getElementById('contactFeedback');if(CONTACT_EMAIL==='YOUR_EMAIL@example.com'){feedback.textContent='Эхлээд CONTACT_EMAIL тохиргоог өөрийн имэйлээр солино уу.';return;}const d=new FormData(e.target);window.location.href=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Сайтаас ирсэн зурвас')}&body=${encodeURIComponent('Нэр: '+d.get('name')+'\nИмэйл: '+d.get('email')+'\n\n'+d.get('message'))}`;feedback.textContent='Имэйлийн апп руу хүсэлт шилжүүллээ.';});
+  document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();const feedback=document.getElementById('contactFeedback');if(CONTACT_EMAIL==='enkhriiphoto@gmail.com'){feedback.textContent='Эхлээд CONTACT_EMAIL тохиргоог өөрийн имэйлээр солино уу.';return;}const d=new FormData(e.target);window.location.href=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Сайтаас ирсэн зурвас')}&body=${encodeURIComponent('Нэр: '+d.get('name')+'\nИмэйл: '+d.get('email')+'\n\n'+d.get('message'))}`;feedback.textContent='Имэйлийн апп руу хүсэлт шилжүүллээ.';});
 
 
 /* ==========================================
