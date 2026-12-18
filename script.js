@@ -2,17 +2,18 @@
 'use strict';
 
 /* =========================================
-   ENKHRII PHOTO
-   FormSubmit AJAX тохиргоо
+   ENKHRII PHOTO - WEB3FORMS
    ========================================= */
 
-const CONTACT_EMAIL = 'enkhriiphoto@gmail.com';
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+const WEB3FORMS_ACCESS_KEY = '357d7113-b8f9-4006-bfd2-6015110707ff';
+
+const FORM_ENDPOINT = 'https://api.web3forms.com/submit';
+
 const WEBSITE_URL = 'https://enkhriiphoto.github.io/';
 
 
 /* =========================================
-   FACEBOOK URL цэвэрлэх
+   FACEBOOK URL ЦЭВЭРЛЭХ
    ========================================= */
 
 const cleanUrl = new URL(window.location.href);
@@ -29,17 +30,32 @@ if (cleanUrl.searchParams.has('fbclid')) {
 
 
 /* =========================================
-   FORMSUBMIT - Имэйл рүү шууд илгээх
+   WEB3FORMS - ХҮСЭЛТ ИЛГЭЭХ
    ========================================= */
 
 async function sendToStudio(fields) {
+
+  if (
+    !WEB3FORMS_ACCESS_KEY ||
+    WEB3FORMS_ACCESS_KEY === 'YOUR_WEB3FORMS_ACCESS_KEY'
+  ) {
+    throw new Error('Web3Forms Access Key оруулна уу.');
+  }
+
+  const payload = {
+    access_key: WEB3FORMS_ACCESS_KEY,
+    from_name: 'Enkhrii Photo Website',
+    botcheck: '',
+    ...fields
+  };
+
   const response = await fetch(FORM_ENDPOINT, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json'
     },
-    body: JSON.stringify(fields)
+    body: JSON.stringify(payload)
   });
 
   let data;
@@ -47,15 +63,14 @@ async function sendToStudio(fields) {
   try {
     data = await response.json();
   } catch {
-    throw new Error('Серверээс буруу хариу ирлээ.');
+    throw new Error('Серверээс хариу авахад алдаа гарлаа.');
   }
 
-  if (
-    !response.ok ||
-    String(data.success).toLowerCase() !== 'true'
-  ) {
+  if (!response.ok || data.success !== true) {
     throw new Error(
-      data.message || 'Хүсэлт илгээхэд алдаа гарлаа.'
+      data.message ||
+      data.body?.message ||
+      'Хүсэлт илгээхэд алдаа гарлаа.'
     );
   }
 
@@ -73,26 +88,34 @@ const toggle = document.getElementById('menuToggle');
 if (navLinks && toggle) {
 
   toggle.addEventListener('click', () => {
+
     const opened = navLinks.classList.toggle('open');
 
     toggle.textContent = opened ? '×' : '☰';
+
     toggle.setAttribute('aria-expanded', String(opened));
+
   });
 
   navLinks.querySelectorAll('a').forEach(a => {
+
     a.addEventListener('click', () => {
+
       navLinks.classList.remove('open');
 
       toggle.textContent = '☰';
+
       toggle.setAttribute('aria-expanded', 'false');
+
     });
+
   });
 
 }
 
 
 /* =========================================
-   FOOTER ОНЫГ АВТОМАТААР ТОХИРУУЛАХ
+   FOOTER ОН
    ========================================= */
 
 const year = document.getElementById('year');
@@ -107,46 +130,55 @@ if (year) {
    ========================================= */
 
 const photos = [
+
   {
     src: 'images/couple.png',
     type: 'maternity',
     title: 'Maternity Couple'
   },
+
   {
     src: 'images/newborn.png',
     type: 'newborn',
     title: 'Newborn Portrait'
   },
+
   {
     src: 'images/maternity.png',
     type: 'maternity',
     title: 'Maternity Fine Art'
   },
+
   {
     src: 'images/family.png',
     type: 'family',
     title: 'Family Portrait'
   },
+
   {
     src: 'images/hero.png',
     type: 'maternity',
     title: 'Maternity Studio'
   },
+
   {
     src: 'images/newborn.png',
     type: 'newborn',
     title: 'Soft Newborn'
   },
+
   {
     src: 'images/family.png',
     type: 'family',
     title: 'New Family'
   },
+
   {
     src: 'images/couple.png',
     type: 'maternity',
     title: 'Expecting Parents'
   }
+
 ];
 
 let filter = 'all';
@@ -185,6 +217,7 @@ function renderGallery() {
 
       button.type = 'button';
       button.className = 'photo-card';
+
       button.setAttribute(
         'aria-label',
         photo.title + ' томруулах'
@@ -243,8 +276,11 @@ function renderGallery() {
     );
 
     button.addEventListener('click', () => {
+
       page = i;
+
       renderGallery();
+
     });
 
     dots.append(button);
@@ -281,12 +317,14 @@ function chooseFilter(value) {
 }
 
 
-/* Шүүлтүүрийн товчнууд */
+/* Шүүлтүүрийн товч */
 
 document.querySelectorAll('[data-filter]').forEach(button => {
 
   button.addEventListener('click', () => {
+
     chooseFilter(button.dataset.filter);
+
   });
 
 });
@@ -295,7 +333,9 @@ document.querySelectorAll('[data-filter]').forEach(button => {
 document.querySelectorAll('[data-filter-link]').forEach(link => {
 
   link.addEventListener('click', () => {
+
     chooseFilter(link.dataset.filterLink);
+
   });
 
 });
@@ -310,23 +350,37 @@ if (gallery && dots) {
   const closeLightbox = document.getElementById('closeLightbox');
 
   if (prev) {
+
     prev.addEventListener('click', () => {
+
       page--;
+
       renderGallery();
+
     });
+
   }
 
   if (next) {
+
     next.addEventListener('click', () => {
+
       page++;
+
       renderGallery();
+
     });
+
   }
 
   if (closeLightbox) {
+
     closeLightbox.addEventListener('click', () => {
+
       document.getElementById('lightbox')?.close();
+
     });
+
   }
 
   renderGallery();
@@ -334,7 +388,7 @@ if (gallery && dots) {
 }
 
 
-/* Дэлгэцийн хэмжээ өөрчлөгдөхөд */
+/* Дэлгэцийн хэмжээ өөрчлөгдөх */
 
 let lastMobile = window.innerWidth <= 760;
 
@@ -343,16 +397,19 @@ window.addEventListener('resize', () => {
   const mobile = window.innerWidth <= 760;
 
   if (mobile !== lastMobile) {
+
     page = 0;
     lastMobile = mobile;
+
     renderGallery();
+
   }
 
 });
 
 
 /* =========================================
-   ЦАГ ЗАХИАЛГЫН 4 АЛХАМ
+   ЦАГ ЗАХИАЛГА - 4 АЛХАМ
    ========================================= */
 
 const book = document.getElementById('bookingDialog');
@@ -380,7 +437,7 @@ if (dateInput) {
 }
 
 
-/* Захиалгын алхам солих */
+/* Алхам солих */
 
 function showStep(n) {
 
@@ -391,7 +448,9 @@ function showStep(n) {
     const panel = document.getElementById('step' + i);
 
     if (panel) {
+
       panel.classList.toggle('hidden', i !== step);
+
     }
 
   }
@@ -410,12 +469,16 @@ function showStep(n) {
   const error = document.getElementById('bookingError');
 
   if (backBtn) {
+
     backBtn.textContent = n === 1 ? 'Хаах' : 'Буцах';
+
   }
 
   if (nextBtn) {
+
     nextBtn.textContent =
       n === 4 ? 'Хүсэлт илгээх ↗' : 'Үргэлжлүүлэх →';
+
   }
 
   if (error) {
@@ -452,6 +515,7 @@ if (book && bookingForm) {
         navLinks.classList.remove('open');
 
         toggle.setAttribute('aria-expanded', 'false');
+
         toggle.textContent = '☰';
 
       }
@@ -461,7 +525,7 @@ if (book && bookingForm) {
   });
 
 
-  /* Захиалгын цонх хаах */
+  /* Хаах товч */
 
   const closeButton = document.querySelector('[data-close-book]');
 
@@ -489,9 +553,13 @@ if (book && bookingForm) {
       if (sendingBooking) return;
 
       if (step === 1) {
+
         book.close();
+
       } else {
+
         showStep(step - 1);
+
       }
 
     });
@@ -499,7 +567,7 @@ if (book && bookingForm) {
   }
 
 
-  /* Үргэлжлүүлэх болон илгээх товч */
+  /* Үргэлжлүүлэх / Илгээх */
 
   const nextBtn = document.getElementById('nextBtn');
 
@@ -516,7 +584,7 @@ if (book && bookingForm) {
       }
 
 
-      /* 2-р алхам: Огноо, цаг шалгах */
+      /* 2-р алхам: Огноо, цаг */
 
       if (step === 2) {
 
@@ -529,7 +597,9 @@ if (book && bookingForm) {
         ) {
 
           if (error) {
+
             error.textContent = 'Огноо болон цаг сонгоно уу.';
+
           }
 
           return;
@@ -539,7 +609,7 @@ if (book && bookingForm) {
       }
 
 
-      /* 3-р алхам: Хэрэглэгчийн мэдээлэл шалгах */
+      /* 3-р алхам: Хэрэглэгчийн мэдээлэл */
 
       if (step === 3) {
 
@@ -552,8 +622,11 @@ if (book && bookingForm) {
           const element = document.getElementById(id);
 
           if (element && !element.checkValidity()) {
+
             element.reportValidity();
+
             return;
+
           }
 
         }
@@ -570,22 +643,27 @@ if (book && bookingForm) {
         sendingBooking = true;
 
         nextBtn.disabled = true;
+
         nextBtn.textContent = 'Илгээж байна...';
 
         try {
 
           await sendToStudio({
 
-            _subject: 'Enkhrii Photo - Цаг захиалах хүсэлт',
+            subject: 'Enkhrii Photo - Цаг захиалах хүсэлт',
 
-            _replyto: formData.get('email'),
+            email: formData.get('email'),
 
             'Үйлчилгээ': formData.get('service'),
+
             'Огноо': formData.get('date'),
+
             'Цаг': formData.get('time'),
 
             'Нэр': formData.get('clientName'),
+
             'Утас': formData.get('phone'),
+
             'Имэйл': formData.get('email'),
 
             'Тайлбар': formData.get('note') || '-',
@@ -605,8 +683,10 @@ if (book && bookingForm) {
         } catch (e) {
 
           if (error) {
+
             error.textContent =
               e.message || 'Сүлжээний алдаа. Дахин оролдоно уу.';
+
           }
 
         } finally {
@@ -614,6 +694,7 @@ if (book && bookingForm) {
           sendingBooking = false;
 
           nextBtn.disabled = false;
+
           nextBtn.textContent = 'Хүсэлт илгээх ↗';
 
         }
@@ -623,7 +704,7 @@ if (book && bookingForm) {
       }
 
 
-      /* 3-р алхам: Захиалгын мэдээллийг нэгтгэх */
+      /* 3-р алхам: Мэдээллийг нэгтгэх */
 
       if (step === 3) {
 
@@ -636,17 +717,25 @@ if (book && bookingForm) {
           summary.replaceChildren();
 
           const items = [
+
             ['Үйлчилгээ', formData.get('service')],
+
             ['Огноо', formData.get('date')],
+
             ['Цаг', formData.get('time')],
+
             ['Нэр', formData.get('clientName')],
+
             ['Утас', formData.get('phone')],
+
             ['Имэйл', formData.get('email')]
+
           ];
 
           items.forEach(([key, value]) => {
 
             const p = document.createElement('p');
+
             const strong = document.createElement('strong');
 
             strong.textContent = key + ': ';
@@ -675,7 +764,6 @@ if (book && bookingForm) {
 
 /* =========================================
    ХОЛБОО БАРИХ FORM
-   Имэйл апп нээхгүйгээр шууд илгээх
    ========================================= */
 
 const contactForm = document.getElementById('contactForm');
@@ -701,18 +789,21 @@ if (contactForm) {
     button.disabled = true;
 
     feedback.textContent = 'Илгээж байна...';
+
     feedback.className = '';
 
     try {
 
       await sendToStudio({
 
-        _subject: 'Enkhrii Photo - Сайтаас ирсэн зурвас',
+        subject: 'Enkhrii Photo - Сайтаас ирсэн зурвас',
 
-        _replyto: formData.get('email'),
+        email: formData.get('email'),
 
         'Нэр': formData.get('name'),
+
         'Имэйл': formData.get('email'),
+
         'Зурвас': formData.get('message'),
 
         'Сайт': WEBSITE_URL
