@@ -37,10 +37,15 @@ async function sendToStudio(fields) {
 
 // Facebook fbclid цэвэрлэх
 const cleanUrl = new URL(window.location.href);
+
 if (cleanUrl.searchParams.has('fbclid')) {
   cleanUrl.searchParams.delete('fbclid');
-  window.history.replaceState({}, document.title,
-    cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+
+  window.history.replaceState(
+    {},
+    document.title,
+    cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
+  );
 }
 
 // Гар утасны цэс
@@ -63,19 +68,23 @@ if (navLinks && toggle) {
   });
 }
 
+// Он
 const year = document.getElementById('year');
 if (year) year.textContent = '2026';
 
-// Галерей
+// =========================================
+// ГАЛЕРЕЙ
+// =========================================
+
 const photos = [
-  {src:'images/couple.png', type:'maternity', title:'Maternity Couple'},
-  {src:'images/newborn.png', type:'newborn', title:'Newborn Portrait'},
-  {src:'images/maternity.png', type:'maternity', title:'Maternity Fine Art'},
-  {src:'images/family.png', type:'family', title:'Family Portrait'},
-  {src:'images/hero.png', type:'maternity', title:'Maternity Studio'},
-  {src:'images/newborn.png', type:'newborn', title:'Soft Newborn'},
-  {src:'images/family.png', type:'family', title:'New Family'},
-  {src:'images/couple.png', type:'maternity', title:'Expecting Parents'}
+  { src: 'images/couple.png', type: 'maternity', title: 'Maternity Couple' },
+  { src: 'images/newborn.png', type: 'newborn', title: 'Newborn Portrait' },
+  { src: 'images/maternity.png', type: 'maternity', title: 'Maternity Fine Art' },
+  { src: 'images/family.png', type: 'family', title: 'Family Portrait' },
+  { src: 'images/hero.png', type: 'maternity', title: 'Maternity Studio' },
+  { src: 'images/newborn.png', type: 'newborn', title: 'Soft Newborn' },
+  { src: 'images/family.png', type: 'family', title: 'New Family' },
+  { src: 'images/couple.png', type: 'maternity', title: 'Expecting Parents' }
 ];
 
 let filter = 'all';
@@ -133,10 +142,12 @@ function renderGallery() {
     b.type = 'button';
     b.className = 'dot' + (page === i ? ' active' : '');
     b.setAttribute('aria-label', (i + 1) + '-р хуудас');
+
     b.addEventListener('click', () => {
       page = i;
       renderGallery();
     });
+
     dots.append(b);
   }
 
@@ -198,6 +209,7 @@ let lastMobile = window.innerWidth <= 760;
 
 window.addEventListener('resize', () => {
   const mobile = window.innerWidth <= 760;
+
   if (mobile !== lastMobile) {
     page = 0;
     lastMobile = mobile;
@@ -205,7 +217,10 @@ window.addEventListener('resize', () => {
   }
 });
 
-// Цаг захиалга
+// =========================================
+// ЦАГ ЗАХИАЛГА
+// =========================================
+
 const book = document.getElementById('bookingDialog');
 const bookingForm = document.getElementById('bookingForm');
 const dateInput = document.getElementById('bookingDate');
@@ -215,11 +230,77 @@ let sendingBooking = false;
 
 const today = () => {
   const n = new Date();
+
   return new Date(n.getTime() - n.getTimezoneOffset() * 60000)
-    .toISOString().slice(0, 10);
+    .toISOString()
+    .slice(0, 10);
 };
 
 if (dateInput) dateInput.min = today();
+
+// Амжилтын мэдэгдлийг Form дотор үүсгэх
+let bookingSuccess = document.getElementById('bookingSuccess');
+
+if (bookingForm && !bookingSuccess) {
+  bookingSuccess = document.createElement('div');
+  bookingSuccess.id = 'bookingSuccess';
+  bookingSuccess.hidden = true;
+
+  bookingSuccess.style.cssText = `
+    display: none;
+    padding: 25px 20px;
+    margin: 25px 0;
+    background: #edf7ef;
+    border: 1px solid #b8d9bf;
+    border-radius: 8px;
+    color: #246b38;
+    font-size: 16px;
+    line-height: 1.8;
+    text-align: center;
+  `;
+
+  bookingForm.appendChild(bookingSuccess);
+}
+
+function resetBookingSuccess() {
+  if (bookingSuccess) {
+    bookingSuccess.hidden = true;
+    bookingSuccess.style.display = 'none';
+    bookingSuccess.textContent = '';
+  }
+
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('step' + i)?.classList.remove('hidden');
+  }
+
+  document.getElementById('backBtn')?.classList.remove('hidden');
+  document.getElementById('nextBtn')?.classList.remove('hidden');
+}
+
+function showBookingSuccess() {
+  // Алхам бүрийг нуух
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('step' + i)?.classList.add('hidden');
+  }
+
+  // Алхамын тэмдэглэгээнүүдийг идэвхгүй болгох
+  document.querySelectorAll('.step').forEach(el => {
+    el.classList.remove('active');
+  });
+
+  // Буцах болон илгээх товчийг нуух
+  document.getElementById('backBtn')?.classList.add('hidden');
+  document.getElementById('nextBtn')?.classList.add('hidden');
+
+  // Амжилтын мэдэгдэл
+  if (bookingSuccess) {
+    bookingSuccess.textContent =
+      '✓ Таны цаг захиалах хүсэлт амжилттай илгээгдлээ! Студиас баталгаажуулж тантай холбогдоно.';
+
+    bookingSuccess.hidden = false;
+    bookingSuccess.style.display = 'block';
+  }
+}
 
 function showStep(n) {
   step = n;
@@ -236,17 +317,29 @@ function showStep(n) {
   const next = document.getElementById('nextBtn');
   const error = document.getElementById('bookingError');
 
-  if (back) back.textContent = n === 1 ? 'Хаах' : 'Буцах';
-  if (next) next.textContent = n === 4 ? 'Хүсэлт илгээх ↗' : 'Үргэлжлүүлэх →';
+  if (back) {
+    back.classList.remove('hidden');
+    back.textContent = n === 1 ? 'Хаах' : 'Буцах';
+  }
+
+  if (next) {
+    next.classList.remove('hidden');
+    next.textContent = n === 4 ? 'Хүсэлт илгээх ↗' : 'Үргэлжлүүлэх →';
+  }
+
   if (error) error.textContent = '';
 }
 
 if (book && bookingForm) {
+
+  // Захиалга нээх
   document.querySelectorAll('[data-book]').forEach(b => {
     b.addEventListener('click', () => {
       if (sendingBooking) return;
 
       bookingForm.reset();
+      resetBookingSuccess();
+
       if (dateInput) dateInput.min = today();
 
       showStep(1);
@@ -260,23 +353,33 @@ if (book && bookingForm) {
     });
   });
 
+  // Хаах товч
   const closeButton = document.querySelector('[data-close-book]');
 
   if (closeButton) {
     closeButton.addEventListener('click', () => {
-      if (!sendingBooking) book.close();
+      if (!sendingBooking) {
+        book.close();
+      }
     });
   }
 
+  // Буцах товч
   const backButton = document.getElementById('backBtn');
 
   if (backButton) {
     backButton.addEventListener('click', () => {
       if (sendingBooking) return;
-      step === 1 ? book.close() : showStep(step - 1);
+
+      if (step === 1) {
+        book.close();
+      } else {
+        showStep(step - 1);
+      }
     });
   }
 
+  // Үргэлжлүүлэх / Илгээх товч
   const nextButton = document.getElementById('nextBtn');
 
   if (nextButton) {
@@ -284,11 +387,14 @@ if (book && bookingForm) {
       if (sendingBooking) return;
 
       const err = document.getElementById('bookingError');
+
       if (!err) return;
+
       err.textContent = '';
 
       const timeField = document.getElementById('bookingTime');
 
+      // Огноо, цаг шалгах
       if (step === 2 && (
         !dateInput?.value ||
         dateInput.value < today() ||
@@ -298,6 +404,7 @@ if (book && bookingForm) {
         return;
       }
 
+      // Хэрэглэгчийн мэдээлэл шалгах
       if (step === 3) {
         for (const id of ['clientName', 'clientPhone', 'clientEmail']) {
           const el = document.getElementById(id);
@@ -308,6 +415,10 @@ if (book && bookingForm) {
           }
         }
       }
+
+      // =====================================
+      // 4-р алхам: ЗАХИАЛГА ИЛГЭЭХ
+      // =====================================
 
       if (step === 4) {
         const d = new FormData(bookingForm);
@@ -320,6 +431,7 @@ if (book && bookingForm) {
           await sendToStudio({
             subject: 'Enkhrii Photo - Цаг захиалах хүсэлт',
             email: d.get('email') || d.get('clientEmail'),
+
             'Үйлчилгээ': d.get('service'),
             'Огноо': d.get('date'),
             'Цаг': d.get('time'),
@@ -330,13 +442,16 @@ if (book && bookingForm) {
             'Сайт': WEBSITE_URL
           });
 
+          // Амжилттай илгээгдсэн
           bookingForm.reset();
-          book.close();
 
-          window.alert('Таны цаг захиалах хүсэлтийг амжилттай илгээлээ. Студиас баталгаажуулж холбогдоно.');
+          // Тусдаа alert цонх гаргахгүй
+          // Захиалгын Form дотор мэдэгдэл харуулна
+          showBookingSuccess();
 
         } catch (e) {
-          err.textContent = e.message || 'Сүлжээний алдаа. Дахин оролдоно уу.';
+          err.textContent =
+            e.message || 'Сүлжээний алдаа. Дахин оролдоно уу.';
 
         } finally {
           sendingBooking = false;
@@ -346,6 +461,10 @@ if (book && bookingForm) {
 
         return;
       }
+
+      // =====================================
+      // 3-р алхам: ЗАХИАЛГЫН МЭДЭЭЛЭЛ
+      // =====================================
 
       if (step === 3) {
         const d = new FormData(bookingForm);
@@ -364,7 +483,9 @@ if (book && bookingForm) {
           ].forEach(([k, v]) => {
             const p = document.createElement('p');
             const b = document.createElement('strong');
+
             b.textContent = k + ': ';
+
             p.append(b, document.createTextNode(v || ''));
             summary.append(p);
           });
@@ -376,7 +497,10 @@ if (book && bookingForm) {
   }
 }
 
-// Холбоо барих форм
+// =========================================
+// ХОЛБОО БАРИХ FORM
+// =========================================
+
 const contactForm = document.getElementById('contactForm');
 
 if (contactForm) {
@@ -398,6 +522,7 @@ if (contactForm) {
       await sendToStudio({
         subject: 'Enkhrii Photo - Сайтаас ирсэн зурвас',
         email: d.get('email') || d.get('clientEmail'),
+
         'Нэр': d.get('name'),
         'Имэйл': d.get('email') || d.get('clientEmail'),
         'Зурвас': d.get('message'),
@@ -406,10 +531,13 @@ if (contactForm) {
 
       feedback.textContent = 'Таны зурвасыг амжилттай илгээлээ!';
       feedback.className = 'success';
+
       contactForm.reset();
 
     } catch (error) {
-      feedback.textContent = error.message || 'Илгээхэд алдаа гарлаа.';
+      feedback.textContent =
+        error.message || 'Илгээхэд алдаа гарлаа.';
+
       feedback.className = 'error';
 
     } finally {

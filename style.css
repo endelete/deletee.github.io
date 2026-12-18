@@ -888,6 +888,23 @@ dialog::backdrop {
         grid-template-columns: 1fr;
     }
 
+/* Захиалга амжилттай илгээгдсэн мэдэгдэл */
+.booking-success {
+    padding: 25px 20px;
+    margin: 20px 0;
+    background: #edf7ef;
+    border: 1px solid #b8d9bf;
+    border-radius: 8px;
+    color: #246b38;
+    font-size: 16px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+.booking-success[hidden] {
+    display: none !important;
+}
+
     .dialog-inner {
         padding: 18px;
     }
@@ -906,4 +923,3 @@ dialog::backdrop {
         font-size: 1.7rem;
     }
 }
-
