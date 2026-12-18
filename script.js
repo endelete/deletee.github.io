@@ -2,10 +2,12 @@
 'use strict';
 
 /* =========================================
-   ENKHRII PHOTO - WEB3FORMS
+   ENKHRII PHOTO
+   WEB3FORMS CONFIGURATION
    ========================================= */
 
-const WEB3FORMS_ACCESS_KEY = '357d7113-b8f9-4006-bfd2-6015110707ff';
+// ЭНД ӨӨРИЙН WEB3FORMS ACCESS KEY-Г ОРУУЛНА.
+const WEB3FORMS_ACCESS_KEY = 'YOUR_ACCESS_KEY_HERE';
 
 const FORM_ENDPOINT = 'https://api.web3forms.com/submit';
 
@@ -30,14 +32,14 @@ if (cleanUrl.searchParams.has('fbclid')) {
 
 
 /* =========================================
-   WEB3FORMS - ХҮСЭЛТ ИЛГЭЭХ
+   WEB3FORMS - ИМЭЙЛ ИЛГЭЭХ
    ========================================= */
 
 async function sendToStudio(fields) {
 
   if (
     !WEB3FORMS_ACCESS_KEY ||
-    WEB3FORMS_ACCESS_KEY === 'YOUR_WEB3FORMS_ACCESS_KEY'
+    WEB3FORMS_ACCESS_KEY === 'YOUR_ACCESS_KEY_HERE'
   ) {
     throw new Error('Web3Forms Access Key оруулна уу.');
   }
@@ -330,6 +332,8 @@ document.querySelectorAll('[data-filter]').forEach(button => {
 });
 
 
+/* Шүүлтүүрийн холбоос */
+
 document.querySelectorAll('[data-filter-link]').forEach(link => {
 
   link.addEventListener('click', () => {
@@ -448,9 +452,7 @@ function showStep(n) {
     const panel = document.getElementById('step' + i);
 
     if (panel) {
-
       panel.classList.toggle('hidden', i !== step);
-
     }
 
   }
@@ -525,7 +527,7 @@ if (book && bookingForm) {
   });
 
 
-  /* Хаах товч */
+  /* Захиалгын цонх хаах */
 
   const closeButton = document.querySelector('[data-close-book]');
 
@@ -584,7 +586,7 @@ if (book && bookingForm) {
       }
 
 
-      /* 2-р алхам: Огноо, цаг */
+      /* 2-р алхам: Огноо, цаг шалгах */
 
       if (step === 2) {
 
@@ -609,7 +611,7 @@ if (book && bookingForm) {
       }
 
 
-      /* 3-р алхам: Хэрэглэгчийн мэдээлэл */
+      /* 3-р алхам: Хэрэглэгчийн мэдээлэл шалгах */
 
       if (step === 3) {
 
@@ -704,7 +706,7 @@ if (book && bookingForm) {
       }
 
 
-      /* 3-р алхам: Мэдээллийг нэгтгэх */
+      /* 3-р алхам: Захиалгын мэдээллийг нэгтгэх */
 
       if (step === 3) {
 
