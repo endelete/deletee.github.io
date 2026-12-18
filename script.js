@@ -1,85 +1,638 @@
 
-  'use strict';
-  // 8. ЭНД ӨӨРИЙН БОДИТ ИМЭЙЛИЙГ СОЛИНО (жишээ: hello@mydomain.mn).
-  const CONTACT_EMAIL = 'enkhriiphoto@gmail.com';
-  const navLinks=document.getElementById('navLinks');
-  const toggle=document.getElementById('menuToggle');
-  toggle.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'×':'☰';});
-  navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰';}));
-  document.getElementById('year').textContent=new Date().getFullYear();
-  // 9. Портфолионы зургууд: зураг нэмэхдээ энэ массивд шинэ мөр нэмж болно.
-  const photos=[
-    {src:'images/couple.png',type:'maternity',title:'Maternity Couple'},
-    {src:'images/newborn.png',type:'newborn',title:'Newborn Portrait'},
-    {src:'images/maternity.png',type:'maternity',title:'Maternity Fine Art'},
-    {src:'images/family.png',type:'family',title:'Family Portrait'},
-    {src:'images/hero.png',type:'maternity',title:'Maternity Studio'},
-    {src:'images/newborn.png',type:'newborn',title:'Soft Newborn'},
-    {src:'images/family.png',type:'family',title:'New Family'},
-    {src:'images/couple.png',type:'maternity',title:'Expecting Parents'}
-  ];
-  let filter='all',page=0;
-  const gallery=document.getElementById('gallery'),dots=document.getElementById('dots');
-  function renderGallery(){
-    const list=photos.filter(p=>filter==='all'||p.type===filter);
-    const perPage=window.innerWidth<=760?2:4;
-    const pages=Math.max(1,Math.ceil(list.length/perPage));page=(page+pages)%pages;
-    gallery.replaceChildren();
-    list.slice(page*perPage,(page+1)*perPage).forEach(p=>{
-      const b=document.createElement('button');b.type='button';b.className='photo-card';b.setAttribute('aria-label',p.title+' томруулах');
-      const img=document.createElement('img');img.src=p.src;img.alt=p.title;img.loading='lazy';
-      const label=document.createElement('span');label.textContent=p.title;b.append(img,label);
-      b.addEventListener('click',()=>{document.getElementById('largeImage').src=p.src;document.getElementById('largeImage').alt=p.title;document.getElementById('lightboxTitle').textContent=p.title;document.getElementById('lightbox').showModal();});gallery.appendChild(b);
+'use strict';
+
+/* =====================================================
+   JARGAL PHOTOGRAPHER
+   MAIN JAVASCRIPT
+   ===================================================== */
+
+
+/* =====================================================
+   1. GENERAL SETTINGS
+   ===================================================== */
+
+// Холбоо барих имэйл
+const CONTACT_EMAIL = 'enkhriiphoto@gmail.com';
+
+// HTML элементүүд
+const navLinks = document.getElementById('navLinks');
+const toggle = document.getElementById('menuToggle');
+
+
+/* =====================================================
+   2. MOBILE NAVIGATION
+   ===================================================== */
+
+toggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? '×' : '☰';
+});
+
+// Цэсний холбоос дарахад цэс хаагдана
+navLinks.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.textContent = '☰';
     });
-    dots.replaceChildren();for(let i=0;i<pages;i++){const b=document.createElement('button');b.className='dot'+(i===page?' active':'');b.type='button';b.setAttribute('aria-label',(i+1)+'-р хуудас');b.addEventListener('click',()=>{page=i;renderGallery();});dots.appendChild(b);}
-    document.getElementById('prev').disabled=pages===1;document.getElementById('next').disabled=pages===1;
-  }
-  function chooseFilter(value){filter=value;page=0;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===value)));renderGallery();}
-  document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>chooseFilter(b.dataset.filter)));
-  document.querySelectorAll('[data-filter-link]').forEach(a=>a.addEventListener('click',()=>chooseFilter(a.dataset.filterLink)));
-  document.getElementById('prev').addEventListener('click',()=>{page--;renderGallery();});
-  document.getElementById('next').addEventListener('click',()=>{page++;renderGallery();});
-  let lastN=window.innerWidth<=760;window.addEventListener('resize',()=>{const n=window.innerWidth<=760;if(n!==lastN){page=0;lastN=n;renderGallery();}});
-  document.getElementById('closeLightbox').addEventListener('click',()=>document.getElementById('lightbox').close());renderGallery();
-  // 10. Захиалгын 4 алхам. Өгөгдөл серверт хадгалагдахгүй, имэйл апп нээнэ.
-  const book=document.getElementById('bookingDialog'),form=document.getElementById('bookingForm');let step=1;
-  const dateInput=document.getElementById('bookingDate');const now=new Date();const localDate=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);dateInput.min=localDate;
-  function showStep(n){step=n;for(let i=1;i<=4;i++)document.getElementById('step'+i).classList.toggle('hidden',i!==n);document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('active',i===n-1));document.getElementById('backBtn').textContent=n===1?'Хаах':'Буцах';document.getElementById('nextBtn').textContent=n===4?'Хүсэлт илгээх ↗':'Үргэлжлүүлэх →';document.getElementById('bookingError').textContent='';}
-  document.querySelectorAll('[data-book]').forEach(b=>b.addEventListener('click',()=>{showStep(1);book.showModal();navLinks.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰';}));
-  document.querySelector('[data-close-book]').addEventListener('click',()=>book.close());
-  document.getElementById('backBtn').addEventListener('click',()=>step===1?book.close():showStep(step-1));
-  document.getElementById('nextBtn').addEventListener('click',()=>{
-    const err=document.getElementById('bookingError');err.textContent='';
-    if(step===2&&(!dateInput.value||dateInput.value<localDate||!document.getElementById('bookingTime').value)){err.textContent='Ирээдүйн огноо болон цаг сонгоно уу.';return;}
-    if(step===3){for(const id of ['clientName','clientPhone','clientEmail']){let field=document.getElementById(id);if(!field.checkValidity()){field.reportValidity();return;}}}
-    if(step===4){
-      if(CONTACT_EMAIL==='YOUR_EMAIL@example.com'){err.textContent='Эзэмшигч: эхлээд JS дотор CONTACT_EMAIL хаягаа солино уу.';return;}
-      const data=new FormData(form);const subject='Студийн цаг захиалах хүсэлт';
-      const body=`Үйлчилгээ: ${data.get('service')}\nОгноо: ${data.get('date')}\nЦаг: ${data.get('time')}\nНэр: ${data.get('clientName')}\nУтас: ${data.get('phone')}\nИмэйл: ${data.get('email')}\nТайлбар: ${data.get('note')||'-'}`;
-      window.location.href=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;book.close();return;
+});
+
+
+/* =====================================================
+   3. FOOTER YEAR
+   ===================================================== */
+
+document.getElementById('year').textContent =
+    new Date().getFullYear();
+
+
+/* =====================================================
+   4. PORTFOLIO PHOTOS
+   ===================================================== */
+
+// Зураг нэмэхдээ энд шинэ мөр нэмнэ
+const photos = [
+    {
+        src: 'images/couple.png',
+        type: 'maternity',
+        title: 'Maternity Couple'
+    },
+    {
+        src: 'images/newborn.png',
+        type: 'newborn',
+        title: 'Newborn Portrait'
+    },
+    {
+        src: 'images/maternity.png',
+        type: 'maternity',
+        title: 'Maternity Fine Art'
+    },
+    {
+        src: 'images/family.png',
+        type: 'family',
+        title: 'Family Portrait'
+    },
+    {
+        src: 'images/hero.png',
+        type: 'maternity',
+        title: 'Maternity Studio'
+    },
+    {
+        src: 'images/newborn.png',
+        type: 'newborn',
+        title: 'Soft Newborn'
+    },
+    {
+        src: 'images/family.png',
+        type: 'family',
+        title: 'New Family'
+    },
+    {
+        src: 'images/couple.png',
+        type: 'maternity',
+        title: 'Expecting Parents'
     }
-    if(step===3){const d=new FormData(form);const rows=[['Үйлчилгээ',d.get('service')],['Огноо',d.get('date')],['Цаг',d.get('time')],['Нэр',d.get('clientName')],['Утас',d.get('phone')],['Имэйл',d.get('email')]];const target=document.getElementById('summary');target.replaceChildren();rows.forEach(([k,v])=>{const p=document.createElement('p');const strong=document.createElement('strong');strong.textContent=k+': ';p.append(strong,document.createTextNode(v||''));target.appendChild(p);});}
-    showStep(step+1);
-  });
-  // 11. Холбоо барих маягтыг имэйл апп руу дамжуулах.
-  document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();const feedback=document.getElementById('contactFeedback');if(CONTACT_EMAIL==='enkhriiphoto@gmail.com'){feedback.textContent='Эхлээд CONTACT_EMAIL тохиргоог өөрийн имэйлээр солино уу.';return;}const d=new FormData(e.target);window.location.href=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Сайтаас ирсэн зурвас')}&body=${encodeURIComponent('Нэр: '+d.get('name')+'\nИмэйл: '+d.get('email')+'\n\n'+d.get('message'))}`;feedback.textContent='Имэйлийн апп руу хүсэлт шилжүүллээ.';});
+];
 
 
-/* ==========================================
-   ENKHRII PHOTO - CLEAN URL
-   Facebook-ийн урт fbclid кодыг арилгах
-========================================== */
+/* =====================================================
+   5. GALLERY SETTINGS
+   ===================================================== */
+
+let filter = 'all';
+let page = 0;
+
+const gallery = document.getElementById('gallery');
+const dots = document.getElementById('dots');
+
+
+/* =====================================================
+   6. RENDER GALLERY
+   ===================================================== */
+
+function renderGallery() {
+
+    // Сонгосон ангиллаар зураг шүүх
+    const list = photos.filter(photo =>
+        filter === 'all' || photo.type === filter
+    );
+
+    // Гар утас болон компьютерийн зурагны тоо
+    const perPage = window.innerWidth <= 760 ? 2 : 4;
+
+    const pages = Math.max(
+        1,
+        Math.ceil(list.length / perPage)
+    );
+
+    page = (page + pages) % pages;
+
+    // Өмнөх зургуудыг цэвэрлэх
+    gallery.replaceChildren();
+
+    // Зураг харуулах
+    list.slice(
+        page * perPage,
+        (page + 1) * perPage
+    ).forEach(photo => {
+
+        const button = document.createElement('button');
+
+        button.type = 'button';
+        button.className = 'photo-card';
+        button.setAttribute(
+            'aria-label',
+            photo.title + ' томруулах'
+        );
+
+        const img = document.createElement('img');
+
+        img.src = photo.src;
+        img.alt = photo.title;
+        img.loading = 'lazy';
+
+        const label = document.createElement('span');
+
+        label.textContent = photo.title;
+
+        button.append(img, label);
+
+        // Зураг дарахад томруулна
+        button.addEventListener('click', () => {
+
+            document.getElementById('largeImage').src =
+                photo.src;
+
+            document.getElementById('largeImage').alt =
+                photo.title;
+
+            document.getElementById('lightboxTitle').textContent =
+                photo.title;
+
+            document.getElementById('lightbox').showModal();
+
+        });
+
+        gallery.appendChild(button);
+
+    });
+
+
+    /* GALLERY DOTS */
+
+    dots.replaceChildren();
+
+    for (let i = 0; i < pages; i++) {
+
+        const button = document.createElement('button');
+
+        button.className =
+            'dot' + (i === page ? ' active' : '');
+
+        button.type = 'button';
+
+        button.setAttribute(
+            'aria-label',
+            (i + 1) + '-р хуудас'
+        );
+
+        button.addEventListener('click', () => {
+
+            page = i;
+            renderGallery();
+
+        });
+
+        dots.appendChild(button);
+
+    }
+
+
+    /* PREVIOUS / NEXT BUTTONS */
+
+    document.getElementById('prev').disabled =
+        pages === 1;
+
+    document.getElementById('next').disabled =
+        pages === 1;
+
+}
+
+
+/* =====================================================
+   7. GALLERY FILTERS
+   ===================================================== */
+
+function chooseFilter(value) {
+
+    filter = value;
+    page = 0;
+
+    document.querySelectorAll('[data-filter]').forEach(button => {
+
+        button.setAttribute(
+            'aria-pressed',
+            String(button.dataset.filter === value)
+        );
+
+    });
+
+    renderGallery();
+
+}
+
+
+// Ангиллын товч
+document.querySelectorAll('[data-filter]').forEach(button => {
+
+    button.addEventListener('click', () => {
+        chooseFilter(button.dataset.filter);
+    });
+
+});
+
+
+// Үйлчилгээний хэсгийн ангиллын холбоос
+document.querySelectorAll('[data-filter-link]').forEach(link => {
+
+    link.addEventListener('click', () => {
+        chooseFilter(link.dataset.filterLink);
+    });
+
+});
+
+
+/* =====================================================
+   8. GALLERY PAGINATION
+   ===================================================== */
+
+// Өмнөх хуудас
+document.getElementById('prev').addEventListener('click', () => {
+
+    page--;
+    renderGallery();
+
+});
+
+
+// Дараагийн хуудас
+document.getElementById('next').addEventListener('click', () => {
+
+    page++;
+    renderGallery();
+
+});
+
+
+// Дэлгэцийн хэмжээ өөрчлөгдөхөд дахин тохируулах
+let lastN = window.innerWidth <= 760;
+
+window.addEventListener('resize', () => {
+
+    const isMobile = window.innerWidth <= 760;
+
+    if (isMobile !== lastN) {
+
+        page = 0;
+        lastN = isMobile;
+
+        renderGallery();
+
+    }
+
+});
+
+
+/* =====================================================
+   9. IMAGE LIGHTBOX
+   ===================================================== */
+
+document.getElementById('closeLightbox').addEventListener(
+    'click',
+    () => {
+        document.getElementById('lightbox').close();
+    }
+);
+
+
+// Галерейг эхлүүлэх
+renderGallery();
+
+
+/* =====================================================
+   10. BOOKING SYSTEM
+   4 STEP BOOKING FORM
+   ===================================================== */
+
+const book = document.getElementById('bookingDialog');
+const form = document.getElementById('bookingForm');
+
+let step = 1;
+
+const dateInput = document.getElementById('bookingDate');
+
+
+// Өнөөдрөөс өмнөх огноог сонгох боломжгүй болгох
+const now = new Date();
+
+const localDate = new Date(
+    now.getTime() - now.getTimezoneOffset() * 60000
+).toISOString().slice(0, 10);
+
+dateInput.min = localDate;
+
+
+/* =====================================================
+   11. BOOKING STEP CONTROL
+   ===================================================== */
+
+function showStep(n) {
+
+    step = n;
+
+    // Алхам харуулах
+    for (let i = 1; i <= 4; i++) {
+
+        document.getElementById('step' + i)
+            .classList.toggle('hidden', i !== n);
+
+    }
+
+    // Алхамны тэмдэглэгээ
+    document.querySelectorAll('.step').forEach((item, i) => {
+
+        item.classList.toggle('active', i === n - 1);
+
+    });
+
+    // Буцах товч
+    document.getElementById('backBtn').textContent =
+        n === 1 ? 'Хаах' : 'Буцах';
+
+    // Үргэлжлүүлэх товч
+    document.getElementById('nextBtn').textContent =
+        n === 4
+            ? 'Хүсэлт илгээх ↗'
+            : 'Үргэлжлүүлэх →';
+
+    // Алдааны мэдэгдэл цэвэрлэх
+    document.getElementById('bookingError').textContent = '';
+
+}
+
+
+/* =====================================================
+   12. OPEN BOOKING DIALOG
+   ===================================================== */
+
+document.querySelectorAll('[data-book]').forEach(button => {
+
+    button.addEventListener('click', () => {
+
+        showStep(1);
+
+        book.showModal();
+
+        navLinks.classList.remove('open');
+
+        toggle.setAttribute('aria-expanded', 'false');
+
+        toggle.textContent = '☰';
+
+    });
+
+});
+
+
+/* =====================================================
+   13. CLOSE BOOKING DIALOG
+   ===================================================== */
+
+document.querySelector('[data-close-book]').addEventListener(
+    'click',
+    () => {
+        book.close();
+    }
+);
+
+
+// Буцах товч
+document.getElementById('backBtn').addEventListener('click', () => {
+
+    if (step === 1) {
+
+        book.close();
+
+    } else {
+
+        showStep(step - 1);
+
+    }
+
+});
+
+
+/* =====================================================
+   14. BOOKING NEXT BUTTON
+   ===================================================== */
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+
+    const err = document.getElementById('bookingError');
+
+    err.textContent = '';
+
+
+    // STEP 2: Огноо болон цаг шалгах
+    if (step === 2) {
+
+        if (
+            !dateInput.value ||
+            dateInput.value < localDate ||
+            !document.getElementById('bookingTime').value
+        ) {
+
+            err.textContent =
+                'Ирээдүйн огноо болон цаг сонгоно уу.';
+
+            return;
+
+        }
+
+    }
+
+
+    // STEP 3: Хэрэглэгчийн мэдээлэл шалгах
+    if (step === 3) {
+
+        for (const id of [
+            'clientName',
+            'clientPhone',
+            'clientEmail'
+        ]) {
+
+            const field = document.getElementById(id);
+
+            if (!field.checkValidity()) {
+
+                field.reportValidity();
+                return;
+
+            }
+
+        }
+
+    }
+
+
+    // STEP 4: Имэйл илгээх
+    if (step === 4) {
+
+        if (CONTACT_EMAIL === 'YOUR_EMAIL@example.com') {
+
+            err.textContent =
+                'Эзэмшигч: эхлээд JS дотор CONTACT_EMAIL хаягаа солино уу.';
+
+            return;
+
+        }
+
+        const data = new FormData(form);
+
+        const subject = 'Студийн цаг захиалах хүсэлт';
+
+        const body = `
+Үйлчилгээ: ${data.get('service')}
+Огноо: ${data.get('date')}
+Цаг: ${data.get('time')}
+Нэр: ${data.get('clientName')}
+Утас: ${data.get('phone')}
+Имэйл: ${data.get('email')}
+Тайлбар: ${data.get('note') || '-'}
+        `.trim();
+
+        window.location.href =
+            `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+        book.close();
+
+        return;
+
+    }
+
+
+    // STEP 3: Захиалгын мэдээллийг нэгтгэх
+    if (step === 3) {
+
+        const data = new FormData(form);
+
+        const rows = [
+            ['Үйлчилгээ', data.get('service')],
+            ['Огноо', data.get('date')],
+            ['Цаг', data.get('time')],
+            ['Нэр', data.get('clientName')],
+            ['Утас', data.get('phone')],
+            ['Имэйл', data.get('email')]
+        ];
+
+        const target = document.getElementById('summary');
+
+        target.replaceChildren();
+
+        rows.forEach(([key, value]) => {
+
+            const p = document.createElement('p');
+
+            const strong = document.createElement('strong');
+
+            strong.textContent = key + ': ';
+
+            p.append(
+                strong,
+                document.createTextNode(value || '')
+            );
+
+            target.appendChild(p);
+
+        });
+
+    }
+
+
+    // Дараагийн алхам
+    showStep(step + 1);
+
+});
+
+
+/* =====================================================
+   15. CONTACT FORM
+   ===================================================== */
+
+document.getElementById('contactForm').addEventListener(
+    'submit',
+    event => {
+
+        event.preventDefault();
+
+        const feedback =
+            document.getElementById('contactFeedback');
+
+
+        // Имэйл шалгах
+        if (CONTACT_EMAIL === 'enkhriiphoto@gmail.com') {
+
+            feedback.textContent =
+                'Эхлээд CONTACT_EMAIL тохиргоог өөрийн имэйлээр солино уу.';
+
+            return;
+
+        }
+
+
+        const data = new FormData(event.target);
+
+
+        // Имэйл бэлдэх
+        const subject = 'Сайтаас ирсэн зурвас';
+
+        const body =
+            'Нэр: ' + data.get('name') +
+            '\nИмэйл: ' + data.get('email') +
+            '\n\n' + data.get('message');
+
+
+        // Имэйл апп нээх
+        window.location.href =
+            `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+
+        feedback.textContent =
+            'Имэйлийн апп руу хүсэлт шилжүүллээ.';
+
+    }
+
+);
+
+
+/* =====================================================
+   16. CLEAN FACEBOOK URL
+   Remove fbclid parameter
+   ===================================================== */
 
 (function () {
 
     const url = new URL(window.location.href);
 
+    // Facebook-ийн fbclid байгаа эсэхийг шалгах
     if (url.searchParams.has('fbclid')) {
 
-        // Зөвхөн fbclid параметрийг устгана
+        // Зөвхөн fbclid устгах
         url.searchParams.delete('fbclid');
 
-        // Хуудсыг дахин ачаалахгүйгээр URL шинэчилнэ
+        // Хуудас дахин ачаалахгүйгээр URL шинэчлэх
         window.history.replaceState(
             {},
             document.title,
