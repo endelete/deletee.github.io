@@ -63,3 +63,29 @@
   });
   // 11. Холбоо барих маягтыг имэйл апп руу дамжуулах.
   document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();const feedback=document.getElementById('contactFeedback');if(CONTACT_EMAIL==='YOUR_EMAIL@example.com'){feedback.textContent='Эхлээд CONTACT_EMAIL тохиргоог өөрийн имэйлээр солино уу.';return;}const d=new FormData(e.target);window.location.href=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Сайтаас ирсэн зурвас')}&body=${encodeURIComponent('Нэр: '+d.get('name')+'\nИмэйл: '+d.get('email')+'\n\n'+d.get('message'))}`;feedback.textContent='Имэйлийн апп руу хүсэлт шилжүүллээ.';});
+
+
+/* ==========================================
+   ENKHRII PHOTO - CLEAN URL
+   Facebook-ийн урт fbclid кодыг арилгах
+========================================== */
+
+(function () {
+
+    const url = new URL(window.location.href);
+
+    if (url.searchParams.has('fbclid')) {
+
+        // Зөвхөн fbclid параметрийг устгана
+        url.searchParams.delete('fbclid');
+
+        // Хуудсыг дахин ачаалахгүйгээр URL шинэчилнэ
+        window.history.replaceState(
+            {},
+            document.title,
+            url.pathname + url.search + url.hash
+        );
+
+    }
+
+})();
