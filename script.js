@@ -1,7 +1,7 @@
 
   'use strict';
   // 8. ЭНД ӨӨРИЙН БОДИТ ИМЭЙЛИЙГ СОЛИНО (жишээ: hello@mydomain.mn).
-  const CONTACT_EMAIL = 'YOUR_EMAIL@example.com';
+  const CONTACT_EMAIL = 'enkhriiphoto@gmail.com';
   const navLinks=document.getElementById('navLinks');
   const toggle=document.getElementById('menuToggle');
   toggle.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'×':'☰';});
